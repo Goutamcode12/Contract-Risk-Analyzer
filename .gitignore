@@ -1,0 +1,21 @@
+# Data & artifacts
+data/
+checkpoints/
+*.pt
+*.bin
+*.safetensors
+*.parquet
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# Environment & IDE
+.env
+.DS_Store
+.ipynb_checkpoints/

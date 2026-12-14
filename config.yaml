@@ -1,0 +1,63 @@
+seed: 42
+
+paths:
+  data_raw_dir: "data/raw"
+  data_processed_dir: "data/processed"
+  cuad_train_parquet: "data/processed/cuad_train.parquet"
+  cuad_val_parquet: "data/processed/cuad_val.parquet"
+  cuad_test_parquet: "data/processed/cuad_test.parquet"
+  cuad_label_map_json: "data/processed/cuad_label_map.json"
+  unfair_tos_dir: "data/processed/unfair_tos"
+  reports_dir: "reports"
+  baseline_metrics_json: "reports/baseline_metrics.json"
+  checkpoints_dir: "checkpoints"
+  baseline_model_path: "checkpoints/baseline_model.joblib"
+  colab_drive_dir: "/content/drive/MyDrive/contractguard"
+
+data_prep:
+  cuad_dataset_name: "theatticusproject/cuad-qa"
+  cuad_trust_remote_code: true
+  unfair_tos_dataset_name: "coastalcph/lex_glue"
+  unfair_tos_config_name: "unfair_tos"
+  none_label: "None"
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+  rare_label_threshold: 30
+  min_negative_sentence_chars: 30
+  max_negative_sentence_chars: 1000
+  negative_to_positive_ratio: 1.0
+  max_negatives_per_contract: 20
+  question_label_patterns:
+    - 'related to "([^"]+)"'
+    - "related to '([^']+)'"
+  sentence_split_regex: '(?<=[.!?])\s+'
+
+models:
+  legal_bert: "nlpaueb/legal-bert-base-uncased"
+  deberta: "microsoft/deberta-v3-base"
+
+training:
+  max_length: 512
+  stride: 128
+  batch_size: 8
+  learning_rate: 2.0e-5
+  num_epochs: 5
+  early_stopping_patience: 2
+  fp16: true
+
+baseline:
+  analyzer: "word"
+  ngram_range: [1, 2]
+  max_features: 50000
+  min_df: 2
+  sublinear_tf: true
+  max_iter: 1000
+  c_value: 1.0
+  solver: "lbfgs"
+  class_weight: "balanced"
+  n_jobs: -1
+  threshold_min: 0.05
+  threshold_max: 0.95
+  threshold_step: 0.01
+  default_threshold: 0.50
