@@ -1,6 +1,7 @@
 # ContractGuard dependencies (Python 3.11)
 pymupdf==1.25.5
 transformers==4.51.3
+sentencepiece==0.2.0
 datasets==3.6.0
 scikit-learn==1.6.1
 torch==2.6.0

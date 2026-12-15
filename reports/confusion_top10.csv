@@ -1,0 +1,11 @@
+rank,true_label,predicted_label,count
+1,None,Parties,16
+2,Insurance,None,10
+3,Parties,None,9
+4,Non-Transferable License,Anti-Assignment,8
+5,None,Minimum Commitment,8
+6,None,Anti-Assignment,7
+7,Revenue/Profit Sharing,None,7
+8,License Grant,None,6
+9,Minimum Commitment,None,6
+10,None,Audit Rights,5

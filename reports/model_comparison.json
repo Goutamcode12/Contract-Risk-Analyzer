@@ -1,0 +1,144 @@
+{
+  "evaluated_models": [
+    "baseline"
+  ],
+  "missing_models": [
+    "legal_bert",
+    "deberta"
+  ],
+  "error_analysis_model": "baseline",
+  "comparison": [
+    {
+      "model_key": "baseline",
+      "display_name": "TF-IDF + LogReg",
+      "status": "evaluated",
+      "micro_f1": 0.808723,
+      "macro_f1": 0.648366,
+      "macro_f1_present_labels": 0.664179,
+      "model_size_mb": 17.174,
+      "cpu_latency_ms_per_clause": 4.989
+    },
+    {
+      "model_key": "legal_bert",
+      "display_name": "Legal-BERT",
+      "status": "missing_checkpoint",
+      "micro_f1": null,
+      "macro_f1": null,
+      "macro_f1_present_labels": null,
+      "model_size_mb": null,
+      "cpu_latency_ms_per_clause": null
+    },
+    {
+      "model_key": "deberta",
+      "display_name": "DeBERTa-v3-base",
+      "status": "missing_checkpoint",
+      "micro_f1": null,
+      "macro_f1": null,
+      "macro_f1_present_labels": null,
+      "model_size_mb": null,
+      "cpu_latency_ms_per_clause": null
+    }
+  ],
+  "rare_labels": [
+    {
+      "label": "Most Favored Nation",
+      "train_support": 26,
+      "test_support": 4,
+      "baseline_f1": 0.6,
+      "baseline_precision": 0.5,
+      "baseline_recall": 0.75
+    },
+    {
+      "label": "Price Restrictions",
+      "train_support": 22,
+      "test_support": 4,
+      "baseline_f1": 0.0,
+      "baseline_precision": 0.0,
+      "baseline_recall": 0.0
+    },
+    {
+      "label": "Third Party Beneficiary",
+      "train_support": 28,
+      "test_support": 2,
+      "baseline_f1": 0.4,
+      "baseline_precision": 0.333333,
+      "baseline_recall": 0.5
+    },
+    {
+      "label": "Unlimited/All-You-Can-Eat-License",
+      "train_support": 18,
+      "test_support": 0,
+      "baseline_f1": 0.0,
+      "baseline_precision": 0.0,
+      "baseline_recall": 0.0
+    }
+  ],
+  "top_confusions": [
+    {
+      "rank": 1,
+      "true_label": "None",
+      "predicted_label": "Parties",
+      "count": 16
+    },
+    {
+      "rank": 2,
+      "true_label": "Insurance",
+      "predicted_label": "None",
+      "count": 10
+    },
+    {
+      "rank": 3,
+      "true_label": "Parties",
+      "predicted_label": "None",
+      "count": 9
+    },
+    {
+      "rank": 4,
+      "true_label": "Non-Transferable License",
+      "predicted_label": "Anti-Assignment",
+      "count": 8
+    },
+    {
+      "rank": 5,
+      "true_label": "None",
+      "predicted_label": "Minimum Commitment",
+      "count": 8
+    },
+    {
+      "rank": 6,
+      "true_label": "None",
+      "predicted_label": "Anti-Assignment",
+      "count": 7
+    },
+    {
+      "rank": 7,
+      "true_label": "Revenue/Profit Sharing",
+      "predicted_label": "None",
+      "count": 7
+    },
+    {
+      "rank": 8,
+      "true_label": "License Grant",
+      "predicted_label": "None",
+      "count": 6
+    },
+    {
+      "rank": 9,
+      "true_label": "Minimum Commitment",
+      "predicted_label": "None",
+      "count": 6
+    },
+    {
+      "rank": 10,
+      "true_label": "None",
+      "predicted_label": "Audit Rights",
+      "count": 5
+    }
+  ],
+  "charts": [
+    "C:\\Users\\Goutam\\Desktop\\main2\\contractguard\\reports\\model_comparison.png",
+    "C:\\Users\\Goutam\\Desktop\\main2\\contractguard\\reports\\rare_labels_f1.png",
+    "C:\\Users\\Goutam\\Desktop\\main2\\contractguard\\reports\\top_confusions.png",
+    "C:\\Users\\Goutam\\Desktop\\main2\\contractguard\\reports\\per_label_f1.png"
+  ]
+}

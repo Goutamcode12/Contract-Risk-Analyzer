@@ -1,0 +1,518 @@
+{
+  "analyzed_model": "baseline",
+  "num_samples": 30,
+  "samples": [
+    {
+      "example_idx": 75,
+      "contract_id": "AIRTECHINTERNATIONALGROUPINC_05_08_2000-EX-10.4-FRANCHISE AGREEMENT",
+      "text": "You covenant and agree that during the term of this Agreement, and subject to the post-termination provisions contained herein, You shall not, except as otherwise approved in writing by AIRSOPURE, either directly or indirectly:",
+      "true_labels": [
+        "No-Solicit Of Employees"
+      ],
+      "predicted_labels": [
+        "Non-Compete"
+      ],
+      "error_type": "label_confusion",
+      "top_probabilities": {
+        "Non-Compete": 0.8974,
+        "No-Solicit Of Customers": 0.779,
+        "No-Solicit Of Employees": 0.5695
+      }
+    },
+    {
+      "example_idx": 79,
+      "contract_id": "AIRTECHINTERNATIONALGROUPINC_05_08_2000-EX-10.4-FRANCHISE AGREEMENT",
+      "text": "You covenant and agree that You (or any shareholder if Your Franchise is a corporation) shall not, for a period of two years following termination of this Agreement for any reason, either directly or indirectly own, maintain, engage in, be employed by, advise, consult, assist, invest in or have any interest whatsoever in any business or entity which competes with or offers products or services which are the same or similar to those of AIRSOPURE or the Franchise within a radius of 25 miles of Your Exclusive Territory.",
+      "true_labels": [
+        "Non-Compete"
+      ],
+      "predicted_labels": [
+        "Competitive Restriction Exception",
+        "Non-Compete"
+      ],
+      "error_type": "label_confusion",
+      "top_probabilities": {
+        "Non-Compete": 0.9944,
+        "No-Solicit Of Customers": 0.5622,
+        "Post-Termination Services": 0.4328
+      }
+    },
+    {
+      "example_idx": 84,
+      "contract_id": "AIRTECHINTERNATIONALGROUPINC_05_08_2000-EX-10.4-FRANCHISE AGREEMENT",
+      "text": "You must find a suitable Center site within 90 days of signing the Franchise Agreement, unless we mutually agree otherwise, and attend (or if You are a corporation, Your majority shareholder will attend or Your Operating Principal or manager and one other employee) and successfully complete to AIRSOPURE's reasonable satisfaction AIRSOPURE's initial training program within 90 DAYS following execution of this Agreement.",
+      "true_labels": [
+        "None"
+      ],
+      "predicted_labels": [],
+      "error_type": "false_negative",
+      "top_probabilities": {
+        "None": 0.3944,
+        "Minimum Commitment": 0.2059,
+        "Non-Compete": 0.1637
+      }
+    },
+    {
+      "example_idx": 87,
+      "contract_id": "AIRTECHINTERNATIONALGROUPINC_05_08_2000-EX-10.4-FRANCHISE AGREEMENT",
+      "text": "You agree that the rights and duties set forth in this Agreement are personal to You, and that AIRSOPURE has entered into this Agreement and granted the Franchise rights and license hereunder in reliance on Your business skill, financial capacity, and character.",
+      "true_labels": [
+        "None"
+      ],
+      "predicted_labels": [
+        "Anti-Assignment"
+      ],
+      "error_type": "label_confusion",
+      "top_probabilities": {
+        "Anti-Assignment": 0.7336,
+        "None": 0.3725,
+        "License Grant": 0.2254
+      }
+    },
+    {
+      "example_idx": 298,
+      "contract_id": "Array BioPharma Inc. - LICENSE, DEVELOPMENT AND COMMERCIALIZATION AGREEMENT",
+      "text": "Ono shall have the right, in accordance with this Section 2.2, to grant sublicenses under the Array Patents and Array Know-How to its Affiliates and to Third Parties, provided that Ono shall not engage a Third Party as either (i) a Sublicensee of the Product, or (ii) as a distributor of the Product, without Array's prior written consent.",
+      "true_labels": [
+        "Affiliate License-Licensee"
+      ],
+      "predicted_labels": [
+        "Anti-Assignment",
+        "Exclusivity"
+      ],
+      "error_type": "label_confusion",
+      "top_probabilities": {
+        "Exclusivity": 0.8074,
+        "Affiliate License-Licensee": 0.7572,
+        "Anti-Assignment": 0.6479
+      }
+    },
+    {
+      "example_idx": 311,
+      "contract_id": "Array BioPharma Inc. - LICENSE, DEVELOPMENT AND COMMERCIALIZATION AGREEMENT",
+      "text": "In addition, in the event that Array terminates this Agreement for Ono's breach pursuant to Section 13.3 during the [ * ], or Ono exercises its right to terminate this Agreement \"at will\" pursuant to Section 13.2 during the Initial Royalty Term, then neither Ono nor its Affiliates shall Commercialize a Competing Product or grant the right to a licensee or distributor to Commercialize a Competing Product in the Ono Territory prior to the [ * ] anniversary of the date such termination takes effect. If during the [ * ], Array Commercializes a Competing Product in the Ono Territory, the royalty payment period shall terminate and Ono may continue to Commercialize the Product.",
+      "true_labels": [
+        "Non-Compete"
+      ],
+      "predicted_labels": [
+        "Non-Compete",
+        "Post-Termination Services"
+      ],
+      "error_type": "label_confusion",
+      "top_probabilities": {
+        "Post-Termination Services": 0.8319,
+        "Non-Compete": 0.7724,
+        "Exclusivity": 0.4182
+      }
+    },
+    {
+      "example_idx": 324,
+      "contract_id": "Array BioPharma Inc. - LICENSE, DEVELOPMENT AND COMMERCIALIZATION AGREEMENT",
+      "text": "From and after the expiration of this Agreement, Ono shall have the exclusive, fully paid up, royalty- free right to use (i) Product Trademarks assigned to Ono under Section 12.2, and (ii) those Domain Names licensed to Ono under Section 12.6, in each case solely for purposes of, and to the extent necessary, for Ono to continue to Commercialize the Products in the Field in the Ono Territory.",
+      "true_labels": [
+        "Exclusivity",
+        "License Grant"
+      ],
+      "predicted_labels": [
+        "Exclusivity",
+        "License Grant",
+        "Post-Termination Services"
+      ],
+      "error_type": "label_confusion",
+      "top_probabilities": {
+        "License Grant": 0.9765,
+        "Post-Termination Services": 0.8568,
+        "Exclusivity": 0.8518
+      }
+    },
+    {
+      "example_idx": 338,
+      "contract_id": "Array BioPharma Inc. - LICENSE, DEVELOPMENT AND COMMERCIALIZATION AGREEMENT",
+      "text": "UNLESS EXPRESSLY PROVIDED HEREUNDER, IN NO EVENT SHALL EITHER PARTY OR ANY OF ITS RESPECTIVE AFFILIATES AND THEIR RESPECTIVE OFFICERS, DIRECTORS AND EMPLOYEES BE LIABLE UNDER THIS AGREEMENT FOR SPECIAL, INDIRECT, PUNITIVE, INCIDENTAL OR CONSEQUENTIAL DAMAGES SUFFERED BY THE OTHER PARTY UNDER THIS AGREEMENT, OF ANY KIND WHATEVER AND HOWEVER CAUSED, AND WHETHER BASED ON AN ACTION OR CLAIM IN CONTRACT, TORT (INCLUDING NEGLIGENCE), BREACH OF STATUTORY DUTY OR OTHERWISE, AND EVEN IF FORESEEABLE OR SUFFERED IN CIRCUMSTANCES WHERE A PARTY HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH LOSSES.",
+      "true_labels": [
+        "Cap On Liability"
+      ],
+      "predicted_labels": [
+        "Cap On Liability",
+        "Uncapped Liability"
+      ],
+      "error_type": "label_confusion",
+      "top_probabilities": {
+        "Cap On Liability": 0.9944,
+        "Uncapped Liability": 0.9139,
+        "None": 0.131
+      }
+    },
+    {
+      "example_idx": 426,
+      "contract_id": "BANGIINC_05_25_2005-EX-10-Premium Managed Hosting Agreement",
+      "text": "Includes a 99 percent server uptime guarantee.",
+      "true_labels": [
+        "None"
+      ],
+      "predicted_labels": [],
+      "error_type": "false_negative",
+      "top_probabilities": {
+        "Parties": 0.6315,
+        "None": 0.5304,
+        "Revenue/Profit Sharing": 0.2875
+      }
+    },
+    {
+      "example_idx": 626,
+      "contract_id": "BLUEHILLSBANCORP,INC_05_20_2014-EX-1.1-AGENCY AGREEMENT",
+      "text": "The Holding Company may engage Agent to offer the Shares to certain members of the general public in the Underwritten Offering with Agent acting as sole book-running manager. In the event that Agent sells Shares in the Underwritten Offering, the underwriting discount will equal 5.25% of the aggregate Purchase Price of the Shares sold in the Underwritten Offering to Agent and to any other broker-dealer participating as an underwriter in the Underwritten Offering.",
+      "true_labels": [
+        "Revenue/Profit Sharing"
+      ],
+      "predicted_labels": [
+        "Rofr/Rofo/Rofn"
+      ],
+      "error_type": "label_confusion",
+      "top_probabilities": {
+        "Rofr/Rofo/Rofn": 0.6148,
+        "Revenue/Profit Sharing": 0.5476,
+        "None": 0.305
+      }
+    },
+    {
+      "example_idx": 708,
+      "contract_id": "CANOPETROLEUM,INC_12_13_2007-EX-10.1-Sponsorship Agreement",
+      "text": "This Agreement is executed in duplicate on the 5th day of December, 2007, in Fort Worth, Tarrant County, Texas, to be effective January 1, 2008.",
+      "true_labels": [
+        "Effective Date"
+      ],
+      "predicted_labels": [
+        "Agreement Date",
+        "Effective Date"
+      ],
+      "error_type": "label_confusion",
+      "top_probabilities": {
+        "Effective Date": 0.9764,
+        "Agreement Date": 0.8472,
+        "None": 0.3291
+      }
+    },
+    {
+      "example_idx": 735,
+      "contract_id": "CCAINDUSTRIESINC_04_14_2014-EX-10.1-OUTSOURCING AGREEMENT",
+      "text": "After the Withholding Period, Company will remain liable to Contractor for any additional audits, deductions, rebates, credits, allowances or other adjustments taken by the Customers against the Company's Products.",
+      "true_labels": [
+        "Post-Termination Services"
+      ],
+      "predicted_labels": [],
+      "error_type": "false_negative",
+      "top_probabilities": {
+        "None": 0.2523,
+        "Post-Termination Services": 0.2328,
+        "Cap On Liability": 0.231
+      }
+    },
+    {
+      "example_idx": 770,
+      "contract_id": "CardlyticsInc_20180112_S-1_EX-10.16_11002987_EX-10.16_Maintenance Agreement3",
+      "text": "Bank of America, N. A",
+      "true_labels": [
+        "Parties"
+      ],
+      "predicted_labels": [
+        "Parties",
+        "Source Code Escrow"
+      ],
+      "error_type": "label_confusion",
+      "top_probabilities": {
+        "Parties": 0.9148,
+        "Source Code Escrow": 0.4186,
+        "Audit Rights": 0.2611
+      }
+    },
+    {
+      "example_idx": 790,
+      "contract_id": "CerenceInc_20191002_8-K_EX-10.4_11827494_EX-10.4_Intellectual Property Agreement",
+      "text": "Notwithstanding the forgoing, subject to Section 4.02(b) and ARTICLE VI, members of the Nuance Group may only sublicense the SpinCo Shared Technology Assets pursuant to terms and conditions as protective as those under which it licenses its own Technology of a similar nature and value, and in any event terms and conditions that provide for commercially reasonable protection for the source code, structure and other confidential and proprietary elements of the SpinCo Shared Technology Assets.",
+      "true_labels": [
+        "Non-Transferable License"
+      ],
+      "predicted_labels": [
+        "None"
+      ],
+      "error_type": "label_confusion",
+      "top_probabilities": {
+        "None": 0.6602,
+        "License Grant": 0.4329,
+        "Affiliate License-Licensee": 0.3902
+      }
+    },
+    {
+      "example_idx": 893,
+      "contract_id": "CytodynInc_20200109_10-Q_EX-10.5_11941634_EX-10.5_License Agreement",
+      "text": "Upon the expiration of the Royalty Term, the license granted to Vyera under Section 2.1 of this Agreement shall become non-exclusive, fully-paid, royalty free, perpetual and irrevocable.",
+      "true_labels": [
+        "Irrevocable Or Perpetual License"
+      ],
+      "predicted_labels": [
+        "Irrevocable Or Perpetual License",
+        "License Grant"
+      ],
+      "error_type": "label_confusion",
+      "top_probabilities": {
+        "Irrevocable Or Perpetual License": 0.9971,
+        "License Grant": 0.8734,
+        "Non-Transferable License": 0.6727
+      }
+    },
+    {
+      "example_idx": 1433,
+      "contract_id": "HEMISPHERX - Sales, Marketing, Distribution, and Supply Agreement",
+      "text": "However, neither party will be liable under this indemnity for any losses, liabilities, damages, demands or expenses arising out of the gross negligence or wilful misconduct of the other party or any of its affiliates, agents, directors, officers, employees or assigns.",
+      "true_labels": [
+        "None"
+      ],
+      "predicted_labels": [
+        "Cap On Liability"
+      ],
+      "error_type": "label_confusion",
+      "top_probabilities": {
+        "Cap On Liability": 0.9587,
+        "Uncapped Liability": 0.8171,
+        "Covenant Not To Sue": 0.363
+      }
+    },
+    {
+      "example_idx": 1451,
+      "contract_id": "HEMISPHERX - Sales, Marketing, Distribution, and Supply Agreement",
+      "text": "Each party agrees to review the proposed change in a timely manner and, at its discretion, may audit and/or request an alternative or additional change prior to the implementation of the proposed change.",
+      "true_labels": [
+        "None"
+      ],
+      "predicted_labels": [
+        "Audit Rights",
+        "Change Of Control"
+      ],
+      "error_type": "label_confusion",
+      "top_probabilities": {
+        "Audit Rights": 0.715,
+        "Change Of Control": 0.6723,
+        "None": 0.4632
+      }
+    },
+    {
+      "example_idx": 1738,
+      "contract_id": "MOELIS_CO_03_24_2014-EX-10.19-STRATEGIC ALLIANCE AGREEMENT",
+      "text": "In the event a Partner proposes to undertake a sale or transfer of Partnership Interests to which the foregoing right applies, and Moelis General Partner must consent to the sale or transfer, Moelis General Partner shall require that Partner to give SMBC written notice of its intention to sell or transfer Partnership Interests to an SMBC Competitor describing the price and terms upon which such Partner proposes to sell or transfer its Partnership Interests.",
+      "true_labels": [
+        "Rofr/Rofo/Rofn"
+      ],
+      "predicted_labels": [
+        "Change Of Control",
+        "Rofr/Rofo/Rofn"
+      ],
+      "error_type": "label_confusion",
+      "top_probabilities": {
+        "Change Of Control": 0.7509,
+        "Rofr/Rofo/Rofn": 0.7421,
+        "Anti-Assignment": 0.5062
+      }
+    },
+    {
+      "example_idx": 1868,
+      "contract_id": "NANOPHASETECHNOLOGIESCORP_11_01_2005-EX-99.1-DISTRIBUTOR AGREEMENT",
+      "text": "Subject to any limitations which NTC communicates to ALFA AESAR in writing, NTC hereby grants ALFA AESAR a license to use, exhibit, excerpt, reformat, modify, reproduce, publish, publicly perform and transmit via the Internet and otherwise use such NTC content for the purpose of marketing, advertising and promoting the Products, provided that ALFA AESAR obtains NTC's prior written approval for NTC content to be included in such literature.",
+      "true_labels": [
+        "License Grant"
+      ],
+      "predicted_labels": [
+        "Exclusivity",
+        "License Grant"
+      ],
+      "error_type": "label_confusion",
+      "top_probabilities": {
+        "License Grant": 0.9917,
+        "Exclusivity": 0.8565,
+        "Non-Transferable License": 0.7489
+      }
+    },
+    {
+      "example_idx": 1916,
+      "contract_id": "NETGEAR,INC_04_21_2003-EX-10.16- AMENDMENT #2 TO THE DISTRIBUTION AGREEMENT",
+      "text": "Notwithstanding the foregoing, all other provisions of the Agreement remain unchanged.",
+      "true_labels": [
+        "None"
+      ],
+      "predicted_labels": [
+        "Competitive Restriction Exception",
+        "None"
+      ],
+      "error_type": "label_confusion",
+      "top_probabilities": {
+        "None": 0.7871,
+        "Competitive Restriction Exception": 0.701,
+        "Expiration Date": 0.1081
+      }
+    },
+    {
+      "example_idx": 2044,
+      "contract_id": "OMINTO,INC_03_29_2004-EX-10-RESELLER AGREEMENT",
+      "text": "In addition, MediaNet shall remit to Member Provider an amount equal to 10% of the hosting fees paid by Buyers who purchase portals or host websites with MediaNet as a direct result of the activities of Member Provider, whether those activities are sold through the portal or independent of it.",
+      "true_labels": [
+        "Revenue/Profit Sharing"
+      ],
+      "predicted_labels": [],
+      "error_type": "false_negative",
+      "top_probabilities": {
+        "None": 0.4744,
+        "Revenue/Profit Sharing": 0.4513,
+        "Cap On Liability": 0.2535
+      }
+    },
+    {
+      "example_idx": 2079,
+      "contract_id": "ORBSATCORP_08_17_2007-EX-7.3-STRATEGIC ALLIANCE AGREEMENT",
+      "text": "UTK agrees to provide the following distinct services to AVDU:",
+      "true_labels": [
+        "Rofr/Rofo/Rofn"
+      ],
+      "predicted_labels": [],
+      "error_type": "false_negative",
+      "top_probabilities": {
+        "Post-Termination Services": 0.3514,
+        "Minimum Commitment": 0.305,
+        "None": 0.2869
+      }
+    },
+    {
+      "example_idx": 2228,
+      "contract_id": "PharmagenInc_20120803_8-KA_EX-10.1_7693204_EX-10.1_Endorsement Agreement",
+      "text": "All policies listed under A, B and C should have a thirty (30) day notice of cancellation provision or endorsement.",
+      "true_labels": [
+        "None"
+      ],
+      "predicted_labels": [],
+      "error_type": "false_negative",
+      "top_probabilities": {
+        "None": 0.5417,
+        "Insurance": 0.3429,
+        "Rofr/Rofo/Rofn": 0.1125
+      }
+    },
+    {
+      "example_idx": 2256,
+      "contract_id": "PhoenixNewMediaLtd_20110421_F-1_EX-10.17_6958322_EX-10.17_Content License Agreement",
+      "text": "Party B may not assign its rights and obligations hereunder without Party A's consent in writing and the successors and permitted assigns of the Parties shall be bound by this Agreement.",
+      "true_labels": [
+        "Anti-Assignment"
+      ],
+      "predicted_labels": [
+        "Anti-Assignment",
+        "None"
+      ],
+      "error_type": "label_confusion",
+      "top_probabilities": {
+        "Anti-Assignment": 0.9813,
+        "None": 0.594,
+        "Change Of Control": 0.0601
+      }
+    },
+    {
+      "example_idx": 2363,
+      "contract_id": "RandWorldwideInc_20010402_8-KA_EX-10.2_2102464_EX-10.2_Co-Branding Agreement",
+      "text": "The Billing Party shall, for two years following each transaction relating to the Co-Branded Service, keep true and accurate records and books of account of such transaction containing all particulars which may be necessary for the purpose of auditing payments to the Non-Billing Party under this Agreement.",
+      "true_labels": [
+        "None"
+      ],
+      "predicted_labels": [
+        "Audit Rights"
+      ],
+      "error_type": "label_confusion",
+      "top_probabilities": {
+        "Audit Rights": 0.7061,
+        "Post-Termination Services": 0.4685,
+        "None": 0.3556
+      }
+    },
+    {
+      "example_idx": 2481,
+      "contract_id": "SEASPINEHOLDINGSCORP_10_10_2018-EX-10.1-SUPPLY AGREEMENT",
+      "text": "Integra LifeSciences Corporation",
+      "true_labels": [
+        "Parties"
+      ],
+      "predicted_labels": [
+        "Competitive Restriction Exception",
+        "Parties"
+      ],
+      "error_type": "label_confusion",
+      "top_probabilities": {
+        "Parties": 0.9919,
+        "Competitive Restriction Exception": 0.8543,
+        "None": 0.0576
+      }
+    },
+    {
+      "example_idx": 2531,
+      "contract_id": "SUMMAFOURINC_06_19_1998-EX-10.3-SOFTWARE LICENSE AND MAINTENANCE AGREEMENT",
+      "text": "August 4, 1997",
+      "true_labels": [
+        "Agreement Date",
+        "Effective Date"
+      ],
+      "predicted_labels": [],
+      "error_type": "false_negative",
+      "top_probabilities": {
+        "Agreement Date": 0.6648,
+        "Parties": 0.5277,
+        "Effective Date": 0.5132
+      }
+    },
+    {
+      "example_idx": 2570,
+      "contract_id": "SUMMAFOURINC_06_19_1998-EX-10.3-SOFTWARE LICENSE AND MAINTENANCE AGREEMENT",
+      "text": "No more than 2% of \"silence\" is detected as port active for noisy conditions.",
+      "true_labels": [
+        "None"
+      ],
+      "predicted_labels": [
+        "Volume Restriction"
+      ],
+      "error_type": "label_confusion",
+      "top_probabilities": {
+        "Volume Restriction": 0.6853,
+        "None": 0.4755,
+        "Rofr/Rofo/Rofn": 0.1718
+      }
+    },
+    {
+      "example_idx": 2587,
+      "contract_id": "SUNTRONCORP_05_17_2006-EX-10.22-MAINTENANCE AGREEMENT",
+      "text": "in such capacity and together with its successors and assigns in such capacity, the \"Agent\"",
+      "true_labels": [
+        "Parties"
+      ],
+      "predicted_labels": [],
+      "error_type": "false_negative",
+      "top_probabilities": {
+        "Parties": 0.5649,
+        "None": 0.3044,
+        "Ip Ownership Assignment": 0.1188
+      }
+    },
+    {
+      "example_idx": 2590,
+      "contract_id": "SUNTRONCORP_05_17_2006-EX-10.22-MAINTENANCE AGREEMENT",
+      "text": "SUNTRON CORPORATION",
+      "true_labels": [
+        "Parties"
+      ],
+      "predicted_labels": [
+        "Competitive Restriction Exception",
+        "Parties"
+      ],
+      "error_type": "label_confusion",
+      "top_probabilities": {
+        "Parties": 0.9919,
+        "Competitive Restriction Exception": 0.8543,
+        "None": 0.0576
+      }
+    }
+  ]
+}

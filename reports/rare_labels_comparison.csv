@@ -1,0 +1,5 @@
+label,train_support,test_support,baseline_f1,baseline_precision,baseline_recall
+Most Favored Nation,26,4,0.6,0.5,0.75
+Price Restrictions,22,4,0.0,0.0,0.0
+Third Party Beneficiary,28,2,0.4,0.333333,0.5
+Unlimited/All-You-Can-Eat-License,18,0,0.0,0.0,0.0
