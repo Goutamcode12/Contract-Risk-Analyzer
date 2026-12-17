@@ -1,11 +1,11 @@
 rank,true_label,predicted_label,count
-1,None,Parties,16
-2,Insurance,None,10
-3,Parties,None,9
-4,Non-Transferable License,Anti-Assignment,8
-5,None,Minimum Commitment,8
-6,None,Anti-Assignment,7
-7,Revenue/Profit Sharing,None,7
-8,License Grant,None,6
-9,Minimum Commitment,None,6
-10,None,Audit Rights,5
+1,None,Minimum Commitment,12
+2,None,Cap On Liability,8
+3,Exclusivity,Non-Compete,7
+4,None,Audit Rights,7
+5,Non-Transferable License,Anti-Assignment,6
+6,None,Change Of Control,6
+7,Volume Restriction,Minimum Commitment,6
+8,None,Insurance,5
+9,None,Parties,5
+10,Post-Termination Services,Audit Rights,5

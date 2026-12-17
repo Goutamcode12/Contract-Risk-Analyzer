@@ -1,5 +1,5 @@
-label,train_support,test_support,baseline_f1,baseline_precision,baseline_recall
-Most Favored Nation,26,4,0.6,0.5,0.75
-Price Restrictions,22,4,0.0,0.0,0.0
-Third Party Beneficiary,28,2,0.4,0.333333,0.5
-Unlimited/All-You-Can-Eat-License,18,0,0.0,0.0,0.0
+label,train_support,test_support,baseline_f1,baseline_precision,baseline_recall,legal_bert_f1,legal_bert_precision,legal_bert_recall,deberta_f1,deberta_precision,deberta_recall
+Most Favored Nation,26,4,0.6,0.5,0.75,0.571429,0.666667,0.5,0.666667,1.0,0.5
+Price Restrictions,22,4,0.0,0.0,0.0,0.4,1.0,0.25,0.4,1.0,0.25
+Third Party Beneficiary,28,2,0.4,0.333333,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+Unlimited/All-You-Can-Eat-License,18,0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0

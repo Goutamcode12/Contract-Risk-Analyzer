@@ -24,6 +24,9 @@ paths:
   legal_bert_dir: "checkpoints/legal_bert"
   deberta_dir: "checkpoints/deberta"
   colab_drive_dir: "/content/drive/MyDrive/contractguard"
+  cuad_pdf_dir: "data/raw/cuad_pdfs"
+  segmentation_demo_json: "reports/segmentation_demo.json"
+  risk_playbook_yaml: "config/playbook.yaml"
 
 data_prep:
   cuad_dataset_name: "theatticusproject/cuad-qa"
@@ -81,6 +84,64 @@ baseline:
   threshold_max: 0.95
   threshold_step: 0.01
   default_threshold: 0.50
+
+ingest:
+  # A page with fewer than this many extracted characters is flagged
+  # "possibly scanned" (image-only, no text layer) and surfaced as a warning.
+  min_page_chars: 50
+  # Character inserted between consecutive text blocks when assembling the
+  # document's full text. Kept single-char so char offsets map back cleanly.
+  block_separator: "\n"
+
+segment:
+  # Sections longer than this many characters are further split by sentence.
+  max_section_chars: 1500
+  # Clauses shorter than this are merged into the previous clause (avoids
+  # tiny fragments such as a lone heading line or page number).
+  min_clause_chars: 25
+  # When sentence-splitting a long section, group roughly this many sentences
+  # per emitted clause chunk.
+  target_sentences_per_chunk: 3
+  # Sentence boundary splitter (period/question/exclamation followed by space).
+  sentence_split_regex: '(?<=[.!?])\s+'
+  # Line-anchored heading patterns, tried in order against each line.
+  heading_patterns:
+    - '^\s*\d+\.\s+\S'                                  # "1. Foo"
+    - '^\s*\d+(?:\.\d+)+\.?\s+\S'                       # "1.1 Foo" "12.3 Foo"
+    - '^\s*\((?:[a-zA-Z]{1,3}|[ivxlcdmIVXLCDM]+|\d+)\)\s+\S'  # (a) (iv) (1)
+    - '^\s*(?:Section|SECTION|Sec\.)\s+\d+'             # Section 4
+    - '^\s*(?:Article|ARTICLE)\s+(?:[IVXLCDM]+|\d+)'    # ARTICLE V
+  # Treat a short all-uppercase line as a heading (e.g. "DEFINITIONS").
+  detect_all_caps_headings: true
+  min_all_caps_heading_chars: 3
+  max_all_caps_heading_chars: 80
+  # Minimum fraction of alphabetic chars that must be uppercase for a line to
+  # count as an all-caps heading.
+  all_caps_letter_ratio: 0.9
+
+risk:
+  # weighted_score = probability * severity_weight. Level is high if
+  # weighted_score >= high_threshold, medium if >= medium_threshold, else low.
+  # Weights/thresholds are chosen so a severity-1 clause (e.g. Governing Law)
+  # stays "low" even at probability 1.0 (0.20 < medium_threshold), while a
+  # severity-3 clause (e.g. Uncapped Liability) is "high" at probability >= 0.5.
+  severity_weights: {1: 0.20, 2: 0.55, 3: 1.0}
+  high_threshold: 0.5
+  medium_threshold: 0.35
+  # Predictions below this probability are skipped (classifier did not fire).
+  min_fire_probability: 0.05
+
+explain:
+  # LLM explanation layer (Stage 7). Only high/medium clauses are explained.
+  provider: "anthropic"
+  model: "claude-haiku-5-5"
+  max_tokens: 600
+  temperature: 0.0
+  api_key_env: "ANTHROPIC_API_KEY"
+  levels_to_explain: ["high", "medium"]
+  # A quoted span shorter than this is ignored by the guardrail (too trivial to
+  # verify). Every longer quote must appear verbatim in the source clause.
+  min_quote_chars: 8
 
 evaluation:
   top_confusion_pairs: 10

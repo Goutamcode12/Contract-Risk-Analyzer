@@ -1,4 +1,4 @@
 model_key,display_name,status,micro_f1,macro_f1,macro_f1_present_labels,model_size_mb,cpu_latency_ms_per_clause
-baseline,TF-IDF + LogReg,evaluated,0.808723,0.648366,0.664179,17.174,4.989
-legal_bert,Legal-BERT,missing_checkpoint,,,,,
-deberta,DeBERTa-v3-base,missing_checkpoint,,,,,
+baseline,TF-IDF + LogReg,evaluated,0.808723,0.648366,0.664179,17.174,4.371
+legal_bert,Legal-BERT,evaluated,0.884953,0.724871,0.742551,418.675,54.471
+deberta,DeBERTa-v3-base,evaluated,0.865809,0.674953,0.691416,714.275,122.915

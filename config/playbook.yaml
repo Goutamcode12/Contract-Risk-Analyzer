@@ -1,0 +1,124 @@
+# ContractGuard risk playbook (Stage 6).
+#
+# One entry per clause type (keys match the CUAD classifier labels). Each entry
+# has a `base_severity` (1=low, 2=medium, 3=high) applied when the clause type
+# is simply present, and an optional list of `checks`. A check inspects the
+# clause text; if it fires it can raise the severity and records the rule that
+# fired, for explainability.
+#
+# Check kinds:
+#   presence         - always fires (used implicitly via base_severity)
+#   regex            - fires if `pattern` (case-insensitive) matches the text
+#   duration_months  - extract durations in months; fire if value `operator` `threshold`
+#   duration_days    - extract durations in days; fire if value `operator` `threshold`
+#
+# `operator` is one of >, >=, <, <=, ==.
+
+default_base_severity: 1  # clause types absent from this playbook are treated as low.
+
+labels:
+  Uncapped Liability:
+    base_severity: 3
+    description: "Party is exposed to liability with no monetary cap."
+
+  Cap On Liability:
+    base_severity: 2
+    description: "Liability is capped; review the cap amount."
+
+  Non-Compete:
+    base_severity: 2
+    description: "Restricts a party from competing."
+    checks:
+      - id: non_compete_over_12_months
+        kind: duration_months
+        operator: ">"
+        threshold: 12
+        severity: 3
+        message: "Non-compete duration exceeds 12 months."
+
+  Notice Period To Terminate Renewal:
+    base_severity: 2
+    description: "Notice required to stop an automatic renewal."
+    checks:
+      - id: auto_renewal_notice_over_30_days
+        kind: duration_days
+        operator: ">"
+        threshold: 30
+        severity: 3
+        message: "Auto-renewal notice period exceeds 30 days."
+
+  Irrevocable Or Perpetual License:
+    base_severity: 2
+    description: "License that cannot be revoked or does not expire."
+    checks:
+      - id: perpetual_or_irrevocable_language
+        kind: regex
+        pattern: '\b(perpetual|irrevocable|in perpetuity)\b'
+        severity: 3
+        message: "License is described as perpetual/irrevocable."
+
+  Exclusivity:
+    base_severity: 2
+    description: "Grants exclusive rights, limiting other deals."
+    checks:
+      - id: exclusive_dealing_language
+        kind: regex
+        pattern: '(?<!non-)\bexclusiv'
+        severity: 3
+        message: "Exclusive-dealing language present."
+
+  Most Favored Nation:
+    base_severity: 3
+    description: "Requires best-offered terms be extended to the counterparty."
+
+  Ip Ownership Assignment:
+    base_severity: 3
+    description: "Assigns ownership of intellectual property."
+
+  Liquidated Damages:
+    base_severity: 2
+    description: "Pre-agreed damages payable on breach."
+
+  Anti-Assignment:
+    base_severity: 2
+    description: "Restricts assigning the contract to a third party."
+
+  Change Of Control:
+    base_severity: 2
+    description: "Triggers consequences on a change of control."
+
+  Termination For Convenience:
+    base_severity: 2
+    description: "Allows termination without cause."
+
+  Audit Rights:
+    base_severity: 2
+    description: "Grants rights to audit the counterparty."
+
+  Minimum Commitment:
+    base_severity: 2
+    description: "Commits a party to a minimum volume or spend."
+
+  Revenue/Profit Sharing:
+    base_severity: 2
+    description: "Shares revenue or profit with the counterparty."
+
+  Covenant Not To Sue:
+    base_severity: 2
+    description: "Waives the right to bring certain claims."
+
+  Source Code Escrow:
+    base_severity: 2
+    description: "Source code placed in escrow with release conditions."
+
+  Governing Law:
+    base_severity: 1
+    description: "States which jurisdiction's law governs."
+
+  Insurance:
+    base_severity: 1
+    description: "Insurance coverage requirements."
+
+  Warranty Duration:
+    base_severity: 1
+    description: "Length of a warranty."

@@ -1,0 +1,127 @@
+{
+  "note": "Rendered from held-out cuad_test.parquet contracts (no train leakage).",
+  "contracts": [
+    {
+      "file": "gridiron_supply_agreement.pdf",
+      "pages": 2,
+      "blocks": 5,
+      "chars": 5701,
+      "scanned_pages": [],
+      "num_clauses": 22,
+      "clauses_with_heading": 12,
+      "clauses_per_page": {
+        "1": 20,
+        "2": 2
+      },
+      "sample_clauses": [
+        {
+          "id": "c0001",
+          "text": "EXHIBIT 10.3 SUPPLY AGREEMENT This Agreement (\"the Agreement\"), is made by and between EWSD 1,\nLLC, d/b/a/ SHI FARMS (\"Shi Farms\"), a Delaware limited liability company and Gridiron BioNutrients, Inc, a\nNevada Corporation (\"Gridiron\") , each individually \"a Party,\" and collectively, \"the Parties.\" WHEREAS Shi Farms\ngrows industrial hemp and wishes to sell hemp biomass (\"Product\"); and Gridiron wishes to purchase Product\nfrom Shi Farms; and Both Parties acknowledge that Shi Farms is the owner of the Product as defined below; and\nShi Farms is willing to sell Product to Gridiron and Gridiron desires to acquire in accordance with the terms and\nconditions set forth below. NOW, THEREFORE for good and valuable consideration, the receipt and sufficiency of\nwhich are hereby acknowledged, the Parties agree as follows: 1. Products and Payments A.",
+          "page": 1,
+          "section_heading": null,
+          "start_char": 0,
+          "end_char": 847
+        },
+        {
+          "id": "c0002",
+          "text": "Product. Shi Farms\nagrees to sell Product and Gridiron agrees to purchase 30,000 lbs. of hemp biomass (\"Biomass\") from Shi Farms.",
+          "page": 1,
+          "section_heading": null,
+          "start_char": 848,
+          "end_char": 977
+        },
+        {
+          "id": "c0003",
+          "text": "Biomass must contain a minimum of six percent (6%) total Cannabidiol (CBD/and or CBDA) and all Biomass must\nhave less than three percent (3%) total TCH content. The Biomass must contain no contaminates that are above\nacceptable industry standards for processing Biomass including but not limited to: Mold and Mildew; Non- Hemp\nPlant Material; Soil; Insects; Rodent Droppings; Wet or Rotting Material; Heavy Metals; Residual Pesticides or\nHerbicides; Bacteria. B.",
+          "page": 1,
+          "section_heading": null,
+          "start_char": 978,
+          "end_char": 1440
+        }
+      ]
+    },
+    {
+      "file": "jingwei_ip_agreement.pdf",
+      "pages": 6,
+      "blocks": 78,
+      "chars": 15082,
+      "scanned_pages": [],
+      "num_clauses": 44,
+      "clauses_with_heading": 44,
+      "clauses_per_page": {
+        "1": 10,
+        "2": 13,
+        "3": 10,
+        "4": 10,
+        "5": 1
+      },
+      "sample_clauses": [
+        {
+          "id": "c0001",
+          "text": "INTELLECTUAL PROPERTY AGREEMENT\nThis Intellectual Property Agreement (this \"Agreement\") is entered into in ShenZhen on February 08, 2007\nbetween the following two parties:\nParty A: JingWei HengTong Technology (ShenZhen) Co., Ltd. (\u7ecf\u7eac\u6052\u901a\u79d1\u6280\uff08\u6df1\u5733\uff09\u6709\u9650\u516c\u53f8 ) Registration\nAddress: Room 1605 B,Tianan Hi-tech Plaza Tower A,Tian An Cyber Park,Futian District,Shenzhen,China\nParty B: ShenZhen JingWei Communication Co., Ltd.(\u6df1\u5733\u7ecf\u7eac\u901a\u4fe1\u6280\u672f\u6709\u9650\u516c\u53f8) Registration Address:\nTianxiang Building Block A 13th, Tian An Cyber Park, Futian District, Shenzhen.\nWHEREAS:",
+          "page": 1,
+          "section_heading": "INTELLECTUAL PROPERTY AGREEMENT",
+          "start_char": 0,
+          "end_char": 535
+        },
+        {
+          "id": "c0002",
+          "text": "1. Party A, a wholly foreign-owned enterprise incorporated under the laws of the People's Republic of China (the\n\"PRC\"), which has the right of the intellectual property (including but not limited to Trademark, the Ownership of\nConsumer Data Base, Software Copyright and License) specified in the Appendix I of this Agreement (the\n\"intellectual property\").",
+          "page": 1,
+          "section_heading": "1. Party A, a wholly foreign-owned enterprise incorporated under the laws of the People's Republic of China (the",
+          "start_char": 536,
+          "end_char": 892
+        },
+        {
+          "id": "c0003",
+          "text": "2. Party B is a limited liability company duly incorporated and validly existing under the PRC law, which is licensed\nby relevant government authorities to engage in the internet information service value-added telecommunication\nservice;",
+          "page": 1,
+          "section_heading": "2. Party B is a limited liability company duly incorporated and validly existing under the PRC law, which is licensed",
+          "start_char": 893,
+          "end_char": 1130
+        }
+      ]
+    },
+    {
+      "file": "sykes_outsourcing_agreement.pdf",
+      "pages": 4,
+      "blocks": 50,
+      "chars": 11680,
+      "scanned_pages": [],
+      "num_clauses": 27,
+      "clauses_with_heading": 27,
+      "clauses_per_page": {
+        "1": 7,
+        "2": 7,
+        "3": 8,
+        "4": 5
+      },
+      "sample_clauses": [
+        {
+          "id": "c0001",
+          "text": "1 EXHIBIT 10.14",
+          "page": 1,
+          "section_heading": "1 EXHIBIT 10.14",
+          "start_char": 0,
+          "end_char": 15
+        },
+        {
+          "id": "c0002",
+          "text": "OUTSOURCING AGREEMENT\nThis Outsourcing Agreement (the \"Agreement\") is made and entered into as of January 1, 1998, by and between\nSykes HealthPlan Services, Inc., a Florida corporation (\"SHPS\"), and HealthPlan Services, Inc., a Florida\ncorporation (\"HPS\").",
+          "page": 1,
+          "section_heading": "OUTSOURCING AGREEMENT",
+          "start_char": 16,
+          "end_char": 272
+        },
+        {
+          "id": "c0003",
+          "text": "BACKGROUND\nHPS (or one of its affiliates other than SHPS) provides certain administrative services and Care Management\nServices (as defined below) to clients (\"Clients\") pursuant to the terms of agreements with such Clients (the\n\"Client Agreements\") as of January 1, 1998. HPS desires that SHPS provide, and SHPS is willing to provide, the\nCare Management Services to the Clients on behalf of HPS in accordance with the terms and conditions of this\nAgreement. Accordingly, in consideration of the mutual covenants and agreements set forth below, the parties\nagree as follows:\nTERMS",
+          "page": 1,
+          "section_heading": "BACKGROUND",
+          "start_char": 273,
+          "end_char": 854
+        }
+      ]
+    }
+  ]
+}

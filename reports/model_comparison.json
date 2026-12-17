@@ -1,12 +1,11 @@
 {
   "evaluated_models": [
-    "baseline"
-  ],
-  "missing_models": [
+    "baseline",
     "legal_bert",
     "deberta"
   ],
-  "error_analysis_model": "baseline",
+  "missing_models": [],
+  "error_analysis_model": "deberta",
   "comparison": [
     {
       "model_key": "baseline",
@@ -16,27 +15,27 @@
       "macro_f1": 0.648366,
       "macro_f1_present_labels": 0.664179,
       "model_size_mb": 17.174,
-      "cpu_latency_ms_per_clause": 4.989
+      "cpu_latency_ms_per_clause": 4.371
     },
     {
       "model_key": "legal_bert",
       "display_name": "Legal-BERT",
-      "status": "missing_checkpoint",
-      "micro_f1": null,
-      "macro_f1": null,
-      "macro_f1_present_labels": null,
-      "model_size_mb": null,
-      "cpu_latency_ms_per_clause": null
+      "status": "evaluated",
+      "micro_f1": 0.884953,
+      "macro_f1": 0.724871,
+      "macro_f1_present_labels": 0.742551,
+      "model_size_mb": 418.675,
+      "cpu_latency_ms_per_clause": 54.471
     },
     {
       "model_key": "deberta",
       "display_name": "DeBERTa-v3-base",
-      "status": "missing_checkpoint",
-      "micro_f1": null,
-      "macro_f1": null,
-      "macro_f1_present_labels": null,
-      "model_size_mb": null,
-      "cpu_latency_ms_per_clause": null
+      "status": "evaluated",
+      "micro_f1": 0.865809,
+      "macro_f1": 0.674953,
+      "macro_f1_present_labels": 0.691416,
+      "model_size_mb": 714.275,
+      "cpu_latency_ms_per_clause": 122.915
     }
   ],
   "rare_labels": [
@@ -46,7 +45,13 @@
       "test_support": 4,
       "baseline_f1": 0.6,
       "baseline_precision": 0.5,
-      "baseline_recall": 0.75
+      "baseline_recall": 0.75,
+      "legal_bert_f1": 0.571429,
+      "legal_bert_precision": 0.666667,
+      "legal_bert_recall": 0.5,
+      "deberta_f1": 0.666667,
+      "deberta_precision": 1.0,
+      "deberta_recall": 0.5
     },
     {
       "label": "Price Restrictions",
@@ -54,7 +59,13 @@
       "test_support": 4,
       "baseline_f1": 0.0,
       "baseline_precision": 0.0,
-      "baseline_recall": 0.0
+      "baseline_recall": 0.0,
+      "legal_bert_f1": 0.4,
+      "legal_bert_precision": 1.0,
+      "legal_bert_recall": 0.25,
+      "deberta_f1": 0.4,
+      "deberta_precision": 1.0,
+      "deberta_recall": 0.25
     },
     {
       "label": "Third Party Beneficiary",
@@ -62,7 +73,13 @@
       "test_support": 2,
       "baseline_f1": 0.4,
       "baseline_precision": 0.333333,
-      "baseline_recall": 0.5
+      "baseline_recall": 0.5,
+      "legal_bert_f1": 0.5,
+      "legal_bert_precision": 0.5,
+      "legal_bert_recall": 0.5,
+      "deberta_f1": 0.5,
+      "deberta_precision": 0.5,
+      "deberta_recall": 0.5
     },
     {
       "label": "Unlimited/All-You-Can-Eat-License",
@@ -70,67 +87,73 @@
       "test_support": 0,
       "baseline_f1": 0.0,
       "baseline_precision": 0.0,
-      "baseline_recall": 0.0
+      "baseline_recall": 0.0,
+      "legal_bert_f1": 0.0,
+      "legal_bert_precision": 0.0,
+      "legal_bert_recall": 0.0,
+      "deberta_f1": 0.0,
+      "deberta_precision": 0.0,
+      "deberta_recall": 0.0
     }
   ],
   "top_confusions": [
     {
       "rank": 1,
       "true_label": "None",
-      "predicted_label": "Parties",
-      "count": 16
+      "predicted_label": "Minimum Commitment",
+      "count": 12
     },
     {
       "rank": 2,
-      "true_label": "Insurance",
-      "predicted_label": "None",
-      "count": 10
+      "true_label": "None",
+      "predicted_label": "Cap On Liability",
+      "count": 8
     },
     {
       "rank": 3,
-      "true_label": "Parties",
-      "predicted_label": "None",
-      "count": 9
+      "true_label": "Exclusivity",
+      "predicted_label": "Non-Compete",
+      "count": 7
     },
     {
       "rank": 4,
-      "true_label": "Non-Transferable License",
-      "predicted_label": "Anti-Assignment",
-      "count": 8
+      "true_label": "None",
+      "predicted_label": "Audit Rights",
+      "count": 7
     },
     {
       "rank": 5,
-      "true_label": "None",
-      "predicted_label": "Minimum Commitment",
-      "count": 8
+      "true_label": "Non-Transferable License",
+      "predicted_label": "Anti-Assignment",
+      "count": 6
     },
     {
       "rank": 6,
       "true_label": "None",
-      "predicted_label": "Anti-Assignment",
-      "count": 7
+      "predicted_label": "Change Of Control",
+      "count": 6
     },
     {
       "rank": 7,
-      "true_label": "Revenue/Profit Sharing",
-      "predicted_label": "None",
-      "count": 7
+      "true_label": "Volume Restriction",
+      "predicted_label": "Minimum Commitment",
+      "count": 6
     },
     {
       "rank": 8,
-      "true_label": "License Grant",
-      "predicted_label": "None",
-      "count": 6
+      "true_label": "None",
+      "predicted_label": "Insurance",
+      "count": 5
     },
     {
       "rank": 9,
-      "true_label": "Minimum Commitment",
-      "predicted_label": "None",
-      "count": 6
+      "true_label": "None",
+      "predicted_label": "Parties",
+      "count": 5
     },
     {
       "rank": 10,
-      "true_label": "None",
+      "true_label": "Post-Termination Services",
       "predicted_label": "Audit Rights",
       "count": 5
     }
