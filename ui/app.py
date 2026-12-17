@@ -10,8 +10,15 @@ Run:
 
 from __future__ import annotations
 
+import sys
 import tempfile
 from pathlib import Path
+
+# Streamlit puts this script's folder (ui/) on sys.path, not the project root,
+# so add the project root here to make `src` importable.
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(_PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_PROJECT_ROOT))
 
 import streamlit as st
 
