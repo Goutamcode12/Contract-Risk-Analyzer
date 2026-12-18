@@ -1,0 +1,20 @@
+[client]
+# Hide the Deploy button and developer menu.
+toolbarMode = "minimal"
+
+[server]
+# Match the API's upload limit.
+maxUploadSize = 25
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#1E3A5F"
+backgroundColor = "#F6F7F9"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#101828"
+borderColor = "#E4E7EC"
+font = "Inter, 'Segoe UI', system-ui, -apple-system, sans-serif"
+baseRadius = "0.5rem"

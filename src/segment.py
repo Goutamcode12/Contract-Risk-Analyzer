@@ -55,6 +55,17 @@ class _Line:
     end: int
 
 
+# Leading numbering/marker token used to build a concise heading label.
+_HEADING_TOKEN_RE = re.compile(
+    r"^("
+    r"\d+(?:\.\d+)*\.?"                       # 1  1.1  12.3  7.
+    r"|\((?:[a-zA-Z]{1,3}|[ivxlcdmIVXLCDM]+|\d{1,2})\)"  # (a) (iv) (1); not (180)
+    r"|(?:Section|SECTION|Sec\.)\s+\d+"       # Section 4
+    r"|(?:Article|ARTICLE)\s+(?:[IVXLCDM]+|\d+)"  # ARTICLE V
+    r")"
+)
+
+
 class Segmenter:
     """Segments an ingested document into clauses using configured rules."""
 
@@ -71,6 +82,7 @@ class Segmenter:
         self._min_caps = int(segment_cfg["min_all_caps_heading_chars"])
         self._max_caps = int(segment_cfg["max_all_caps_heading_chars"])
         self._caps_ratio = float(segment_cfg["all_caps_letter_ratio"])
+        self._max_heading_label = int(segment_cfg.get("max_heading_label_chars", 60))
 
     def is_heading(self, line: str) -> bool:
         """Return True if ``line`` looks like a section heading."""
@@ -81,6 +93,27 @@ class Segmenter:
             if regex.match(line):
                 return True
         return self._is_all_caps_heading(stripped)
+
+    def heading_label(self, line: str) -> str:
+        """Return a concise section-heading label for a heading line.
+
+        A short title is kept whole ("7. INTELLECTUAL PROPERTY", "DEFINITIONS"),
+        but a long numbered clause line is reduced to just its marker ("6.2"),
+        so the heading field never shows a full truncated sentence.
+        """
+        stripped = line.strip()
+        match = _HEADING_TOKEN_RE.match(stripped)
+        if not match:
+            if len(stripped) <= self._max_heading_label:
+                return stripped
+            return stripped[: self._max_heading_label].rstrip() + "…"
+        token = match.group(1).strip()
+        rest = stripped[match.end():].strip()
+        if not rest:
+            return token
+        if len(rest) <= self._max_heading_label:
+            return f"{token} {rest}".strip()
+        return token
 
     def _is_all_caps_heading(self, stripped: str) -> bool:
         """Return True for a short, mostly-uppercase line (e.g. 'DEFINITIONS')."""
@@ -134,7 +167,7 @@ class Segmenter:
             if self.is_heading(line.text):
                 if current_lines or current_heading is not None:
                     sections.append((current_heading, current_lines))
-                current_heading = line.text.strip()
+                current_heading = self.heading_label(line.text)
                 current_lines = [line]
             else:
                 current_lines.append(line)
@@ -172,7 +205,14 @@ class Segmenter:
             text = doc.full_text[start:end].strip()
             if not text:
                 continue
-            if len(text) < self._min_clause_chars and merged:
+            # Merge a tiny fragment into the previous clause, but never a
+            # heading line (that would pull the next section's heading into the
+            # previous clause and bloat its quoted text).
+            if (
+                len(text) < self._min_clause_chars
+                and merged
+                and not self.is_heading(text)
+            ):
                 prev_h, prev_s, _ = merged[-1]
                 merged[-1] = (prev_h, prev_s, end)
             else:

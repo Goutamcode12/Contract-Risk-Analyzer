@@ -76,7 +76,7 @@ labels:
     description: "Assigns ownership of intellectual property."
 
   Liquidated Damages:
-    base_severity: 2
+    base_severity: 3
     description: "Pre-agreed damages payable on breach."
 
   Anti-Assignment:
@@ -92,7 +92,7 @@ labels:
     description: "Allows termination without cause."
 
   Audit Rights:
-    base_severity: 2
+    base_severity: 1
     description: "Grants rights to audit the counterparty."
 
   Minimum Commitment:

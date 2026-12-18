@@ -27,6 +27,11 @@ paths:
   cuad_pdf_dir: "data/raw/cuad_pdfs"
   segmentation_demo_json: "reports/segmentation_demo.json"
   risk_playbook_yaml: "config/playbook.yaml"
+  ood_raw_dir: "data/ood/raw"
+  ood_labels_dir: "data/ood/labels"
+  ood_labeling_guide_md: "docs/ood_labeling_guide.md"
+  cuad_segment_metrics_json: "reports/cuad_segment_level_metrics.json"
+  ood_metrics_json: "reports/ood_metrics.json"
 
 data_prep:
   cuad_dataset_name: "theatticusproject/cuad-qa"
@@ -108,7 +113,7 @@ segment:
   heading_patterns:
     - '^\s*\d+\.\s+\S'                                  # "1. Foo"
     - '^\s*\d+(?:\.\d+)+\.?\s+\S'                       # "1.1 Foo" "12.3 Foo"
-    - '^\s*\((?:[a-zA-Z]{1,3}|[ivxlcdmIVXLCDM]+|\d+)\)\s+\S'  # (a) (iv) (1)
+    - '^\s*\((?:[a-zA-Z]{1,3}|[ivxlcdmIVXLCDM]+|\d{1,2})\)\s+\S'  # (a) (iv) (1); not (180)
     - '^\s*(?:Section|SECTION|Sec\.)\s+\d+'             # Section 4
     - '^\s*(?:Article|ARTICLE)\s+(?:[IVXLCDM]+|\d+)'    # ARTICLE V
   # Treat a short all-uppercase line as a heading (e.g. "DEFINITIONS").
@@ -118,6 +123,9 @@ segment:
   # Minimum fraction of alphabetic chars that must be uppercase for a line to
   # count as an all-caps heading.
   all_caps_letter_ratio: 0.9
+  # A numbered clause line used as a section_heading is shortened to just its
+  # number marker (e.g. "6.2") when the title after it is longer than this.
+  max_heading_label_chars: 60
 
 risk:
   # weighted_score = probability * severity_weight. Level is high if
@@ -131,14 +139,35 @@ risk:
   # Predictions below this probability are skipped (classifier did not fire).
   min_fire_probability: 0.05
 
+ood:
+  # A clause (segment) inherits a CUAD gold label if it overlaps a gold answer
+  # span by at least this many characters (or contains the whole span, for
+  # spans shorter than this, e.g. a date).
+  gold_min_overlap_chars: 20
+  # Separators accepted between multiple labels in one labeling-sheet cell.
+  label_separators: [";", "|"]
+  # What the labeler writes when a clause is none of the 41 types. Blank cells
+  # are rejected so unlabeled rows can never be counted as "None".
+  none_marker: "None"
+
 explain:
   # LLM explanation layer (Stage 7). Only high/medium clauses are explained.
-  provider: "anthropic"
-  model: "claude-haiku-5-5"
+  # provider: "ollama" (local, private, free), "anthropic", or "openai".
+  provider: "ollama"
   max_tokens: 600
   temperature: 0.0
-  api_key_env: "ANTHROPIC_API_KEY"
   levels_to_explain: ["high", "medium"]
+  # Whose interest the safer rewrite should protect, and how many times to retry
+  # a failed LLM call (helps with local-model timeouts).
+  review_perspective: "the party reviewing this contract"
+  max_retries: 1
+  request_timeout: 120
+  # Ollama (local): clause text never leaves the machine.
+  ollama_model: "llama3.2:3b"
+  ollama_host: "http://localhost:11434"
+  # Anthropic (cloud) settings, used when provider == "anthropic".
+  model: "claude-haiku-5-5"
+  api_key_env: "ANTHROPIC_API_KEY"
   # A quoted span shorter than this is ignored by the guardrail (too trivial to
   # verify). Every longer quote must appear verbatim in the source clause.
   min_quote_chars: 8

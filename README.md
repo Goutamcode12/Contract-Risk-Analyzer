@@ -1,188 +1,179 @@
 # ContractGuard
 
-Upload a contract PDF and get back a **ranked list of risky clauses** — each with
-its clause type, a risk level, the exact quoted text, the page number, and the
-rule that fired. Clause types are predicted by a **fine-tuned Legal-BERT model**,
-risk is scored by a transparent **playbook**, and an LLM is used only to explain
-flagged clauses in plain English (never to classify or to invent facts).
+ContractGuard reads a contract PDF and tells you which clauses carry risk. For
+each one you get the clause type, its risk level (high, medium or low), the exact
+text from the contract, the page it is on and the reason it was flagged. For the
+riskiest clauses it also writes a short plain-English explanation and suggests a
+safer wording.
 
-## Problem
+![Model comparison](reports/model_comparison.png)
 
-Reviewing contracts by hand is slow and inconsistent. The risky parts
-(uncapped liability, long non-competes, auto-renewals, exclusivity, IP
-assignment) are scattered across dozens of pages. ContractGuard turns a raw PDF
-into a triaged report so a reviewer can jump straight to what matters — and see
-*why* each clause was flagged.
+## What it does, in simple terms
 
-## Architecture
+Think of it as a careful first reader for contracts:
+
+1. **It reads the PDF** and pulls out the text, page by page.
+2. **It splits the text into clauses**, using section headings and numbering.
+3. **It recognises what each clause is.** A language model trained on real
+   commercial contracts labels each clause as one of 41 clause types, such as
+   *Non-Compete*, *Cap On Liability*, *Renewal Term* or *Exclusivity*.
+4. **It scores the risk** using a rulebook (the "playbook") that says how serious
+   each clause type is, plus extra checks such as "non-compete longer than 12
+   months" or "renewal notice longer than 30 days".
+5. **It explains the risky clauses.** A local AI model writes a two-sentence
+   explanation and one safer rewrite for each high and medium finding.
+6. **It shows a ranked report** in a web app, with export to JSON or CSV.
+
+## How it is built
 
 ```mermaid
 flowchart LR
-    A[Contract PDF] --> B[Ingest<br/>PyMuPDF: text blocks,<br/>pages, char offsets]
-    B --> C[Segment<br/>headings + sentence split<br/>→ clauses]
-    C --> D[Classify<br/>fine-tuned Legal-BERT<br/>multi-label + thresholds]
-    D --> E[Risk score<br/>probability × playbook severity<br/>→ high / medium / low]
-    E --> F[Explain<br/>LLM: plain-English + rewrite<br/>quote-guardrailed]
-    E --> G[Ranked risk report<br/>type, level, page, quote, rule]
+    A[Contract PDF] --> B[Read<br/>text, pages, positions]
+    B --> C[Split<br/>headings and numbering<br/>into clauses]
+    C --> D[Classify<br/>fine-tuned Legal-BERT<br/>41 clause types]
+    D --> E[Score risk<br/>confidence x playbook severity<br/>high / medium / low]
+    E --> F[Explain<br/>local LLM via Ollama<br/>quote-checked]
+    E --> G[Ranked report<br/>web app, API, JSON, CSV]
     F --> G
 ```
 
-| Stage | Module | What it does |
+### The building blocks
+
+| Layer | What it is | Where |
 |---|---|---|
-| 1 | `src/data_prep.py` | CUAD-QA → multi-label clause dataset, split **by contract** |
-| 2 | `src/baseline.py` | TF-IDF + one-vs-rest logistic regression baseline |
-| 3 | `src/train.py` + `notebooks/` | Fine-tune Legal-BERT / DeBERTa (Colab T4) |
-| 4 | `src/evaluate.py` | Metrics, latency, size, confusion + error analysis |
-| 5 | `src/ingest.py`, `src/segment.py` | PDF → clauses (page + offsets) |
-| 6 | `src/risk.py`, `config/playbook.yaml` | Playbook risk scoring |
-| 7 | `src/explain.py` | LLM explanations with a quote guardrail |
-| 8 | `api/main.py`, `ui/app.py`, `Dockerfile` | FastAPI + Streamlit UI |
-| — | `src/pipeline.py` | Runs every stage end to end |
+| PDF reading | PyMuPDF extracts text blocks with page numbers and character positions | `src/ingest.py` |
+| Clause splitting | Rule-based splitter driven by heading patterns in the config | `src/segment.py` |
+| Clause classifier | Legal-BERT fine-tuned on CUAD. Long clauses are read in overlapping windows, and each clause type has its own tuned threshold | `src/predict.py` |
+| Risk engine | YAML playbook: a severity per clause type plus rule checks (durations, notice periods, key phrases) | `src/risk.py`, `config/playbook.yaml` |
+| Explanations | Local LLM (`llama3.2:3b` through Ollama) returning structured JSON. Any quote it gives must appear word for word in the clause | `src/explain.py` |
+| Orchestration | Runs every step in order and reports progress | `src/pipeline.py` |
+| REST API | FastAPI: `GET /health`, `POST /analyze` (upload a PDF) | `api/main.py` |
+| Web app | Streamlit app with upload, risk summary, filters and export | `ui/app.py` |
+| Packaging | Docker image for the API | `Dockerfile` |
 
-## Datasets
+### Design choices
 
-- **[CUAD](https://huggingface.co/datasets/theatticusproject/cuad-qa)** (`theatticusproject/cuad-qa`) — 510 commercial
-  contracts with expert clause annotations. It ships as extractive QA, so
-  `data_prep.py` converts each answer span into a labelled example, samples
-  negative ("None") sentences from the same contracts, and splits **by contract**
-  (357 train / 76 val / 77 test contracts) so no contract appears in two splits.
-  A unit test proves zero contract overlap.
-- **[LexGLUE `unfair_tos`](https://huggingface.co/datasets/coastalcph/lex_glue)** (`coastalcph/lex_glue`) — loaded and
-  stat-reported for a future fairness model.
+- **Each tool does one job.** The trained model decides *what* a clause is, the
+  playbook decides *how risky* it is, and the LLM only *explains*. The LLM never
+  classifies or scores, so the risk results are repeatable.
+- **The risk rules are visible.** Severity and checks live in a readable YAML
+  file, and every finding shows the rule that set its level.
+- **Explanations are quote-checked.** If the LLM returns a quote that is not in
+  the contract, its answer is discarded.
+- **It runs on your own machine.** The classifier and the LLM both run locally,
+  so contracts are not sent to an outside service. An Anthropic API client is
+  also included as an optional alternative.
+- **There are no magic numbers in the code.** Paths, model settings, thresholds,
+  risk weights and heading patterns all live in `config.yaml`.
 
-Processed dataset: **14,457 train / 3,131 val / 3,000 test** examples across
-**42 labels** (41 clause types + `None`).
+### Risk scoring
+
+```
+risk score = model confidence x severity weight
+severity weights: 1 -> 0.20, 2 -> 0.55, 3 -> 1.00
+high >= 0.50, medium >= 0.35, otherwise low
+```
+
+Examples from the playbook:
+
+- *Uncapped Liability*, *Liquidated Damages*: severity 3, so **high**
+- *Non-Compete* longer than 12 months: raised to **high**
+- *Notice Period To Terminate Renewal* over 30 days: raised to **high**
+- *Governing Law*: severity 1, so it stays **low** even at full confidence
+
+## Training data
+
+- **[CUAD](https://huggingface.co/datasets/theatticusproject/cuad-qa)**: 510 real
+  commercial contracts annotated by legal experts across 41 clause types.
+- The question-answer format was converted into labelled clauses, with "None"
+  examples drawn from the same contracts.
+- The split is **by contract**: 357 train, 76 validation and 77 test contracts.
+  No contract appears in more than one split, and a unit test checks this.
+- Final size: **14,457 train / 3,131 validation / 3,000 test** examples across
+  42 labels (41 clause types + `None`).
 
 ## Results
 
-All three models are evaluated on the **same held-out test set** (3,000 examples
-from 77 unseen contracts); per-label thresholds are tuned on validation only.
+All models were scored on the same held-out test set: 3,000 examples from 77
+contracts the models never saw. Thresholds were tuned on validation data only.
 
-| Model | Micro-F1 | Macro-F1 | Size (MB) | CPU latency / clause |
+| Model | Micro-F1 | Macro-F1 | Size (MB) | CPU time per clause |
 |---|---|---|---|---|
-| TF-IDF + LogReg (baseline) | 0.809 | 0.648 | 17 | 4.4 ms |
-| **Legal-BERT** ⭐ | **0.885** | **0.725** | 419 | 54 ms |
+| TF-IDF + Logistic Regression (baseline) | 0.809 | 0.648 | 17 | 4.4 ms |
+| **Legal-BERT (used in the app)** | **0.885** | **0.725** | 419 | 54 ms |
 | DeBERTa-v3-base | 0.866 | 0.675 | 714 | 123 ms |
 
-**Legal-BERT wins on every axis that matters here** — best F1, smallest of the
-two transformers, and ~2× faster than DeBERTa on CPU — so it is the default
-inference model. Charts: `reports/model_comparison.png`,
-`reports/per_label_f1.png`, `reports/rare_labels_f1.png`,
-`reports/top_confusions.png`.
+Legal-BERT has the best scores. It is also smaller than DeBERTa and about twice as
+fast on CPU, so it is the model the app uses. More charts and breakdowns are in
+`reports/`: per-label F1, rare-label F1, top confusions and an error analysis of
+30 examples.
 
-### Error analysis (DeBERTa)
+## Running it
 
-- **The hardest boundary is `None` vs. a clause type.** 7 of the top-10 confused
-  pairs are `None` predicted as something (e.g. `None`→`Minimum Commitment` ×12,
-  `None`→`Cap On Liability` ×8) — i.e. over-triggering on neutral text rather
-  than confusing two real clause types.
-- **Semantically close types blur:** `Exclusivity`→`Non-Compete` (×7),
-  `Volume Restriction`→`Minimum Commitment` (×6),
-  `Non-Transferable License`→`Anti-Assignment` (×6).
-- **Rare labels improve with transformers but stay weak.** `Price Restrictions`
-  (22 train) goes 0.0 → 0.40 F1 vs. the baseline; `Third Party Beneficiary`
-  (28 train) 0.40 → 0.50. `Unlimited/All-You-Can-Eat-License` is 0.0 for every
-  model — it has **0 test examples**, so F1 is undefined there.
-- 30 misclassified examples with text + true/predicted labels are saved to
-  `reports/error_analysis_30.csv` for manual review.
-
-## Risk scoring
-
-`config/playbook.yaml` holds one entry per clause type with a base severity
-(1–3) and optional checks. `risk_score = probability × severity_weight`, mapped
-to **high / medium / low**, and the rule that set the severity is returned for
-explainability. Examples:
-
-- Non-compete **longer than 12 months** → high
-- Auto-renewal **notice period over 30 days** → high
-- **Uncapped liability** → high
-- **Governing law** → low (stays low even at probability 1.0)
-
-## Explanation layer (guardrailed)
-
-For high/medium clauses only, the LLM is asked for a 2-sentence explanation and
-one safer rewrite as JSON. **Guardrail:** any verbatim quote the model returns
-must appear in the source clause (whitespace/case-insensitive); otherwise the
-explanation is discarded and shown as "unavailable". The API key is read from
-`ANTHROPIC_API_KEY`; if it is missing or a call fails, risk results are still
-returned.
-
-## How to run
+**Requirements:** Python 3.11, plus [Ollama](https://ollama.com) for the written
+explanations.
 
 ```bash
-# 1. Setup (Python 3.11)
-python -m venv .venv && source .venv/Scripts/activate   # Windows Git Bash
+# 1. Install
+python -m venv .venv
+.venv\Scripts\activate            # Windows  (macOS/Linux: source .venv/bin/activate)
 pip install -r requirements.txt
 
-# 2. Build the dataset (Stage 1) and baseline (Stage 2)
-python -m src.data_prep
-python -m src.baseline
+# 2. Get the local LLM for explanations
+ollama pull llama3.2:3b
 
-# 3. Fine-tune (Stage 3) on Colab T4 using notebooks/train_transformers_colab.ipynb
-#    Save checkpoints to Google Drive, then place them under checkpoints/legal_bert
-#    and checkpoints/deberta (each with model.safetensors + thresholds.json).
+# 3. Put the trained model in checkpoints/legal_bert/
+#    (model.safetensors, tokenizer files and thresholds.json)
 
-# 4. Evaluate (Stage 4)
-python -m src.evaluate
-
-# 5. Make 3 held-out CUAD test PDFs (Stage 5 demo input)
-python scripts/make_cuad_test_pdfs.py
-
-# 6. Try the pieces
-python -m src.segment data/raw/cuad_pdfs/jingwei_ip_agreement.pdf
-python -m src.predict --text "The Employee shall not compete for 24 months."
-python -m src.risk "Uncapped Liability" 0.8 "liability shall not be limited"
-
-# 7. End to end (CLI)
-python -m src.pipeline data/raw/cuad_pdfs/jingwei_ip_agreement.pdf --no-explain
-
-# 8a. API
-export ANTHROPIC_API_KEY=...        # optional, enables explanations
-uvicorn api.main:app --reload       # GET /health, POST /analyze (multipart PDF)
-
-# 8b. Web UI (the "upload & check" site)
-streamlit run ui/app.py
-
-# Tests
-python -m pytest tests/ -q          # 69 passing
+# 4. Start the web app
+streamlit run ui/app.py           # opens http://localhost:8501
 ```
 
-### Docker (API)
+Other ways to run it:
 
 ```bash
+# Command line
+python -m src.pipeline path/to/contract.pdf
+
+# REST API
+uvicorn api.main:app --reload     # GET /health, POST /analyze
+
+# Docker (API)
 docker build -t contractguard .
 docker run -p 8000:8000 -v "$PWD/checkpoints:/app/checkpoints" contractguard
+
+# Tests
+python -m pytest tests/ -q
 ```
 
-## Reproducibility
+### Rebuilding the model from scratch
 
-Seeds are fixed everywhere (`seed: 42`). All paths, model names and
-hyperparameters live in `config.yaml`; the risk playbook in `config/playbook.yaml`.
-No metric in this README is hand-typed — every number comes from `reports/`,
-produced by code that ran.
+```bash
+python -m src.data_prep           # build the clause dataset from CUAD
+python -m src.baseline            # TF-IDF baseline
+# Fine-tune on a Colab T4 GPU: notebooks/train_transformers_colab.ipynb
+python -m src.evaluate            # metrics, charts and error analysis into reports/
+```
 
-## Limitations
+Seeds are fixed (`seed: 42`), and every number in this README comes from files
+in `reports/`.
 
-- **Same-distribution test.** Held-out CUAD contracts measure generalization
-  correctly, but they are still CUAD; performance on very different contract
-  styles is unmeasured.
-- **Demo PDFs are rendered from CUAD text** (the original CUAD PDF archive is
-  ~500 MB). They are genuine CUAD content but clean digital PDFs, so the
-  "possibly scanned" path is exercised by a unit test, not the demo contracts.
-- **No OCR.** Image-only pages are flagged, not read.
-- **Rare clause types are weak** (few training examples); treat low-support
-  predictions with caution.
-- **Segmentation** keys off headings; heavily flattened contracts fall back to
-  sentence chunks and lose section headings.
-- **Not legal advice.** ContractGuard triages; a lawyer decides.
-
-## Repository layout
+## Project layout
 
 ```
 contractguard/
-  config.yaml              config/playbook.yaml
-  src/   ingest segment data_prep baseline train evaluate risk explain predict pipeline
-  api/main.py              ui/app.py              Dockerfile
-  scripts/make_cuad_test_pdfs.py
-  notebooks/               tests/                 reports/
+  config.yaml                 all settings
+  config/playbook.yaml        risk rules
+  src/
+    data_prep.py  baseline.py  train.py  evaluate.py    training side
+    ingest.py  segment.py  predict.py  risk.py          analysis side
+    explain.py  pipeline.py  ood.py                     explanations, orchestration, clause-level evaluation
+  api/main.py                 REST API
+  ui/app.py                   web app
+  .streamlit/config.toml      web app theme
+  notebooks/                  Colab training notebook
+  scripts/                    PDF helpers
+  tests/                      pytest suite
+  reports/                    metrics and charts
+  Dockerfile
 ```

@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
@@ -92,17 +93,32 @@ class ContractGuardPipeline:
         if enable_explanations and llm_client is None:
             self.llm_client = build_client_from_config(self.explain_cfg)
 
-    def analyze(self, pdf_path: Path) -> AnalysisResult:
-        """Analyze one PDF and return ranked findings."""
+    def analyze(
+        self,
+        pdf_path: Path,
+        progress: Callable[[str, float], None] | None = None,
+    ) -> AnalysisResult:
+        """Analyze one PDF and return ranked findings.
+
+        Args:
+            pdf_path: The contract PDF.
+            progress: Optional callback ``(stage_message, fraction_done)`` so a UI
+                can show a progress bar.
+        """
+        report = progress or (lambda _message, _fraction: None)
         ingest_cfg = self.cfg["ingest"]
+        report("Reading document", 0.05)
         doc = ingest_pdf(
             pdf_path,
             min_page_chars=int(ingest_cfg["min_page_chars"]),
             block_separator=str(ingest_cfg["block_separator"]),
             emit_warnings=False,
         )
+        report("Segmenting clauses", 0.15)
         clauses = self.segmenter.segment(doc)
+        report(f"Classifying {len(clauses)} clauses", 0.25)
         predictions = self.classifier.predict([c.text for c in clauses])
+        report("Scoring risk", 0.6)
 
         findings: list[Finding] = []
         for clause, pred in zip(clauses, predictions):
@@ -129,7 +145,8 @@ class ContractGuardPipeline:
                 )
 
         findings.sort(key=lambda f: f.weighted_score, reverse=True)
-        self._attach_explanations(findings)
+        self._attach_explanations(findings, report)
+        report("Done", 1.0)
 
         counts = Counter(f.risk_level for f in findings)
         return AnalysisResult(
@@ -141,20 +158,31 @@ class ContractGuardPipeline:
             findings=findings,
         )
 
-    def _attach_explanations(self, findings: list[Finding]) -> None:
+    def _attach_explanations(
+        self,
+        findings: list[Finding],
+        report: Callable[[str, float], None] = lambda _m, _f: None,
+    ) -> None:
         """Attach LLM explanations to high/medium findings, best-effort."""
         if not self.enable_explanations or self.llm_client is None:
             return
         min_quote_chars = int(self.explain_cfg["min_quote_chars"])
-        for finding in findings:
-            if finding.risk_level not in self.levels_to_explain:
-                continue
+        perspective = str(self.explain_cfg.get("review_perspective", "the party reviewing this contract"))
+        max_retries = int(self.explain_cfg.get("max_retries", 1))
+        targets = [f for f in findings if f.risk_level in self.levels_to_explain]
+        for done, finding in enumerate(targets):
+            report(
+                f"Writing assessment {done + 1} of {len(targets)}",
+                0.65 + 0.35 * done / max(1, len(targets)),
+            )
             result = explain_clause(
                 clause_text=finding.quoted_text,
                 clause_type=finding.type,
                 rule_message=finding.rule_message,
                 client=self.llm_client,
                 min_quote_chars=min_quote_chars,
+                review_perspective=perspective,
+                max_retries=max_retries,
             )
             finding.explanation = asdict(result)
 

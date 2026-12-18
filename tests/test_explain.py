@@ -10,6 +10,7 @@ import json
 
 from src.explain import (
     Explanation,
+    OllamaClient,
     build_client_from_config,
     explain_clause,
     verify_quotes,
@@ -114,3 +115,73 @@ def test_build_client_returns_none_for_unknown_provider() -> None:
 
 def test_explanation_defaults_quotes_to_list() -> None:
     assert Explanation(status="unavailable").quotes == []
+
+
+class _FakeHTTPResponse:
+    """Context-manager stand-in for urllib's response object."""
+
+    def __init__(self, payload: dict):
+        self._data = json.dumps(payload).encode("utf-8")
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def read(self) -> bytes:
+        return self._data
+
+
+def test_ollama_client_parses_chat_response(monkeypatch) -> None:
+    """OllamaClient.complete returns the assistant message content."""
+    captured = {}
+
+    def fake_urlopen(request, timeout=0):
+        captured["url"] = request.full_url
+        captured["body"] = json.loads(request.data.decode("utf-8"))
+        return _FakeHTTPResponse(
+            {"message": {"role": "assistant", "content": '{"explanation":"ok"}'}}
+        )
+
+    monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
+    client = OllamaClient(model="llama3.2:3b", host="http://localhost:11434")
+    out = client.complete("sys", "user")
+
+    assert out == '{"explanation":"ok"}'
+    assert captured["url"].endswith("/api/chat")
+    assert captured["body"]["model"] == "llama3.2:3b"
+    assert captured["body"]["format"] == "json"
+    assert captured["body"]["stream"] is False
+
+
+def test_ollama_end_to_end_with_guardrail(monkeypatch) -> None:
+    """A full explain_clause call over a faked Ollama endpoint passes guardrail."""
+    body = json.dumps(
+        {
+            "explanation": "Two-year non-compete restricts the employee.",
+            "safer_rewrite": "Shorten to 12 months.",
+            "quotes": ["twenty-four (24) months"],
+        }
+    )
+
+    def fake_urlopen(request, timeout=0):
+        return _FakeHTTPResponse({"message": {"content": body}})
+
+    monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
+    client = OllamaClient(model="llama3.2:3b")
+    result = explain_clause(CLAUSE, "Non-Compete", "flagged", client)
+    assert result.status == "ok"
+    assert result.quotes == ["twenty-four (24) months"]
+
+
+def test_build_client_returns_none_when_ollama_unreachable() -> None:
+    """Unreachable Ollama server => no client (explanations stay off)."""
+    cfg = {
+        "provider": "ollama",
+        "ollama_model": "llama3.2:3b",
+        "ollama_host": "http://localhost:59999",  # nothing listening here
+        "max_tokens": 600,
+        "temperature": 0.0,
+    }
+    assert build_client_from_config(cfg) is None

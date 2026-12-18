@@ -114,6 +114,30 @@ def test_long_section_is_sentence_split(segmenter: Segmenter) -> None:
     assert all(c.section_heading == "1. Payment Terms" for c in clauses)
 
 
+def test_long_numbered_heading_is_shortened(segmenter: Segmenter) -> None:
+    long_clause = (
+        "6.2 The Licensor or its independent auditor may, upon fifteen (15) days "
+        "prior written notice and not more than once in any calendar year, "
+        "inspect and audit the books and records of the Distributor."
+    )
+    assert segmenter.heading_label(long_clause) == "6.2"
+    assert segmenter.heading_label("7. INTELLECTUAL PROPERTY") == "7. INTELLECTUAL PROPERTY"
+    assert segmenter.heading_label("DEFINITIONS") == "DEFINITIONS"
+
+
+def test_heading_fragment_not_merged_into_previous_clause(segmenter: Segmenter) -> None:
+    """A short heading line must not be pulled into the previous clause's text."""
+    text = (
+        "6. RECORDS AND AUDIT\n"
+        "6.1 The Distributor shall keep complete records for three years here.\n"
+        "7. INTELLECTUAL PROPERTY\n"
+        "7.1 The Licensor retains all right, title and interest in the Software."
+    )
+    clauses = segmenter.segment(_doc_from_text(text))
+    records_clause = next(c for c in clauses if "keep complete records" in c.text)
+    assert "INTELLECTUAL PROPERTY" not in records_clause.text
+
+
 def test_ids_are_sequential(segmenter: Segmenter) -> None:
     text = "1. A\nFirst clause body that is clearly long enough.\n2. B\nSecond clause body here."
     clauses = segmenter.segment(_doc_from_text(text))

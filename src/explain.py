@@ -30,12 +30,16 @@ _SYSTEM_PROMPT = (
 )
 
 _USER_TEMPLATE = (
+    "You are reviewing this clause on behalf of {perspective}.\n"
     "Clause type: {clause_type}\n"
     "Why it was flagged: {rule_message}\n"
     "Clause text:\n\"\"\"\n{clause_text}\n\"\"\"\n\n"
     "Return a JSON object with exactly these keys:\n"
-    '  "explanation": a plain-English explanation at most 2 sentences,\n'
-    '  "safer_rewrite": one suggested safer version of the clause,\n'
+    '  "explanation": at most 2 sentences, in plain English, on why this clause '
+    "is risky for {perspective},\n"
+    '  "safer_rewrite": a rewrite that makes ONE concrete change reducing the '
+    "risk for {perspective} (e.g. add a cap, shorten a duration, make an "
+    "obligation mutual) - not a cosmetic reword that keeps the same meaning,\n"
     '  "quotes": a list of verbatim phrases copied from the clause text that '
     "support your explanation (may be empty).\n"
     "Only quote text that appears exactly in the clause above."
@@ -115,6 +119,65 @@ class AnthropicClient:
         )
 
 
+class OllamaClient:
+    """LLMClient backed by a local Ollama server (http://localhost:11434).
+
+    Fully local and private: the clause text is sent only to the model running
+    on this machine, never to any external service. Uses the stdlib so it adds
+    no dependency. Ollama's ``format: "json"`` makes the model return valid JSON.
+    """
+
+    def __init__(
+        self,
+        model: str,
+        host: str = "http://localhost:11434",
+        max_tokens: int = 600,
+        temperature: float = 0.0,
+        timeout: float = 120.0,
+    ) -> None:
+        self._model = model
+        self._host = host.rstrip("/")
+        self._timeout = float(timeout)
+        self._options = {
+            "temperature": float(temperature),
+            "num_predict": int(max_tokens),
+        }
+
+    def complete(self, system: str, user: str) -> str:
+        """Call Ollama's /api/chat and return the assistant message text."""
+        import urllib.request
+
+        payload = {
+            "model": self._model,
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+            "stream": False,
+            "format": "json",
+            "options": self._options,
+        }
+        request = urllib.request.Request(
+            f"{self._host}/api/chat",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+        )
+        with urllib.request.urlopen(request, timeout=self._timeout) as response:
+            body = json.loads(response.read().decode("utf-8"))
+        return str(body["message"]["content"])
+
+
+def _ollama_is_reachable(host: str, timeout: float = 2.0) -> bool:
+    """Return True if an Ollama server answers at ``host``."""
+    import urllib.request
+
+    try:
+        with urllib.request.urlopen(f"{host.rstrip('/')}/api/tags", timeout=timeout):
+            return True
+    except Exception:  # noqa: BLE001 - any failure means "not reachable"
+        return False
+
+
 def _normalize(text: str) -> str:
     """Lowercase and collapse whitespace for robust quote matching."""
     return " ".join(text.lower().split())
@@ -154,20 +217,31 @@ def explain_clause(
     rule_message: str,
     client: LLMClient,
     min_quote_chars: int = 8,
+    review_perspective: str = "the party reviewing this contract",
+    max_retries: int = 1,
 ) -> Explanation:
     """Explain one clause via the LLM, enforcing the quote guardrail.
 
     Never raises: any error becomes ``Explanation(status="unavailable", ...)``.
+    A failed call (e.g. a local-model timeout) is retried up to ``max_retries``
+    times before giving up.
     """
     user_prompt = _USER_TEMPLATE.format(
+        perspective=review_perspective,
         clause_type=clause_type,
         rule_message=rule_message,
         clause_text=clause_text.strip(),
     )
-    try:
-        raw = client.complete(_SYSTEM_PROMPT, user_prompt)
-    except Exception as exc:  # noqa: BLE001 - degrade gracefully on any failure
-        return Explanation(status="unavailable", reason=f"LLM call failed: {exc}")
+    last_error = "unknown error"
+    raw: str | None = None
+    for _ in range(max(1, max_retries + 1)):
+        try:
+            raw = client.complete(_SYSTEM_PROMPT, user_prompt)
+            break
+        except Exception as exc:  # noqa: BLE001 - retry, then degrade gracefully
+            last_error = str(exc)
+    if raw is None:
+        return Explanation(status="unavailable", reason=f"LLM call failed: {last_error}")
 
     try:
         payload = _extract_json(raw)
@@ -201,17 +275,28 @@ def build_client_from_config(explain_cfg: dict[str, Any]) -> LLMClient | None:
     explanations but still returns risk results.
     """
     provider = str(explain_cfg.get("provider", "anthropic")).lower()
-    if provider != "anthropic":
-        return None
     try:
-        return AnthropicClient(
-            model=str(explain_cfg["model"]),
-            max_tokens=int(explain_cfg["max_tokens"]),
-            temperature=float(explain_cfg["temperature"]),
-            api_key_env=str(explain_cfg["api_key_env"]),
-        )
-    except Exception:  # noqa: BLE001 - missing key/SDK => no explanations
+        if provider == "ollama":
+            host = str(explain_cfg.get("ollama_host", "http://localhost:11434"))
+            if not _ollama_is_reachable(host):
+                return None  # server not running => explanations stay off
+            return OllamaClient(
+                model=str(explain_cfg["ollama_model"]),
+                host=host,
+                max_tokens=int(explain_cfg["max_tokens"]),
+                temperature=float(explain_cfg["temperature"]),
+                timeout=float(explain_cfg.get("request_timeout", 120)),
+            )
+        if provider == "anthropic":
+            return AnthropicClient(
+                model=str(explain_cfg["model"]),
+                max_tokens=int(explain_cfg["max_tokens"]),
+                temperature=float(explain_cfg["temperature"]),
+                api_key_env=str(explain_cfg["api_key_env"]),
+            )
+    except Exception:  # noqa: BLE001 - missing key/SDK/server => no explanations
         return None
+    return None
 
 
 def explanation_to_dict(result: Explanation) -> dict[str, Any]:
